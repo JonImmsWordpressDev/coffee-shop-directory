@@ -25,6 +25,10 @@ function updateMapMarkers(markerData) {
 }
 
 jQuery(document).ready(function ($) {
+    if (!document.getElementById('coffee-map')) {
+        return;
+    }
+
     initMap();
 
     function fetchShops(page = 1) {
