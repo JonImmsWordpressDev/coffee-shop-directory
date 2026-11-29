@@ -28,6 +28,10 @@ function updateMapMarkers(markerData) {
 }
 
 jQuery(document).ready(function ($) {
+    if (!document.getElementById('coffee-map')) {
+        return;
+    }
+
     initMap();
 
     let latestRequest = 0;

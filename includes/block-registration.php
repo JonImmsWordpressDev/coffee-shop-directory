@@ -5,6 +5,8 @@
 add_action('init', function () {
     register_block_type(OCD_PATH . 'blocks/map-filter', [
         'render_callback' => function ($attributes, $content, $block) {
+            ocd_enqueue_map_filter_assets();
+
             return '
 <div class="map-filter-wrapper">
     <div id="coffee-map" style="height: 400px; margin-bottom: 1.5rem;"></div>
