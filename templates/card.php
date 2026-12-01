@@ -50,11 +50,11 @@
     $today = strtolower(current_time('l'));
     foreach ($days as $d) {
         $slug = strtolower($d);
-        $open_time = get_post_meta(get_the_ID(), "_ocd_hours_{$slug}_open", true);
-        $close_time = get_post_meta(get_the_ID(), "_ocd_hours_{$slug}_close", true);
+        // Same source as the Open Now badge, so "same every day" hours show here too.
+        $range = ocd_hours_range(get_the_ID(), $slug);
 
-        $time_str = ($open_time && $close_time)
-            ? date('g:i A', strtotime($open_time)) . ' – ' . date('g:i A', strtotime($close_time))
+        $time_str = $range
+            ? gmdate('g:i A', $range[0] * 60) . ' – ' . gmdate('g:i A', $range[1] * 60)
             : '<span class="closed">Closed</span>';
 
         $highlight = $slug === $today ? 'today' : '';
