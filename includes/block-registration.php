@@ -47,6 +47,11 @@ add_action('init', function () {
           <label for="drive_thru">Drive-Thru</label>
         </div>
 
+        <div class="checkbox-group">
+          <input type="checkbox" name="open_now" value="1" id="open_now" />
+          <label for="open_now">Open Now</label>
+        </div>
+
         <button type="button" id="clear-filters">Clear</button>
     </form>
 
