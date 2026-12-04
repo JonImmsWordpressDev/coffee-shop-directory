@@ -74,6 +74,12 @@ function ocd_handle_ajax_filter() {
         // No ZIP filter — include all
         $filtered_ids = wp_list_pluck($query->posts, 'ID');
     }
+
+    // Opening hours are text meta, so this runs in PHP on the matched shops.
+    if (!empty($_POST['open_now'])) {
+        $filtered_ids = array_values(array_filter($filtered_ids, 'ocd_is_open_now'));
+    }
+
     if (empty($filtered_ids)) {
         wp_send_json([
             'html' => '<p>No coffee shops match your filters.</p>',
