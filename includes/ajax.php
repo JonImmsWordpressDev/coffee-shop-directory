@@ -59,6 +59,7 @@ function ocd_handle_ajax_filter() {
 
     // Step 3: Filter by radius if ZIP was valid
     if ($user_lat !== null && $user_lng !== null) {
+        $distances = [];
         foreach ($query->posts as $post) {
             $lat = get_post_meta($post->ID, '_ocd_latitude', true);
             $lng = get_post_meta($post->ID, '_ocd_longitude', true);
@@ -66,10 +67,13 @@ function ocd_handle_ajax_filter() {
             if ($lat && $lng) {
                 $distance = ocd_haversine_distance($user_lat, $user_lng, $lat, $lng, 'miles');
                 if ($distance <= $radius) {
-                    $filtered_ids[] = $post->ID;
+                    $distances[$post->ID] = $distance;
                 }
             }
         }
+        // Nearest first: the paged query below keeps this order via orderby post__in.
+        asort($distances);
+        $filtered_ids = array_keys($distances);
     } else {
         // No ZIP filter — include all
         $filtered_ids = wp_list_pluck($query->posts, 'ID');
