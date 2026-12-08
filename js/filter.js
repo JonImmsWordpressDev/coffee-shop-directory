@@ -25,6 +25,11 @@ function updateMapMarkers(markerData) {
             markers.push(marker);
         }
     });
+
+    // Bring the results into view. maxZoom stops a single shop zooming to street level.
+    if (markers.length) {
+        map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [30, 30], maxZoom: 15 });
+    }
 }
 
 jQuery(document).ready(function ($) {
