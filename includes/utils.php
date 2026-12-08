@@ -59,6 +59,46 @@ function ocd_is_open_now($post_id) {
     );
 }
 
+// Website line shared by the shop card and the shop details block, or '' when there is no usable URL.
+function ocd_shop_website_html($post_id) {
+    $website = get_post_meta($post_id, '_ocd_website', true);
+    $website_host = $website ? wp_parse_url($website, PHP_URL_HOST) : '';
+    if (!$website_host) {
+        return '';
+    }
+    return '<p><i class="ph ph-globe"></i> <a href="' . esc_url($website) . '" target="_blank" rel="noopener">' . esc_html($website_host) . '</a></p>';
+}
+
+// Google Maps directions URL for a shop, or '' when it has no coordinates.
+function ocd_shop_directions_url($post_id) {
+    $lat = get_post_meta($post_id, '_ocd_latitude', true);
+    $lng = get_post_meta($post_id, '_ocd_longitude', true);
+    if (!$lat || !$lng) {
+        return '';
+    }
+    $title = urlencode(get_the_title($post_id));
+    return "https://www.google.com/maps/dir/?api=1&destination={$lat},{$lng}&destination_place_id={$title}";
+}
+
+// Weekly hours list, today highlighted. Same source as the Open Now badge, so "same every day" hours show too.
+function ocd_shop_hours_list_html($post_id) {
+    $html = '<ul class="opening-hours">';
+    $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $today = strtolower(current_time('l'));
+    foreach ($days as $d) {
+        $slug = strtolower($d);
+        $range = ocd_hours_range($post_id, $slug);
+
+        $time_str = $range
+            ? gmdate('g:i A', $range[0] * 60) . ' – ' . gmdate('g:i A', $range[1] * 60)
+            : '<span class="closed">Closed</span>';
+
+        $highlight = $slug === $today ? 'today' : '';
+        $html .= "<li class='{$highlight}'><i class='ph ph-clock'></i> <strong>{$d}:</strong> {$time_str}</li>";
+    }
+    return $html . '</ul>';
+}
+
 // Get dropdown options for neighborhood filter
 function wp_get_neighborhood_options() {
     $terms = get_terms(['taxonomy' => 'neighborhood', 'hide_empty' => false]);

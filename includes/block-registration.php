@@ -61,3 +61,20 @@ add_action('init', function () {
         }
     ]);
 });
+
+add_action('init', function () {
+    register_block_type(OCD_PATH . 'blocks/shop-details', [
+        'render_callback' => function ($attributes, $content, $block) {
+            $post_id = isset($block->context['postId']) ? (int) $block->context['postId'] : get_the_ID();
+            if (!$post_id || get_post_type($post_id) !== 'coffee_shop') {
+                return '';
+            }
+
+            ocd_enqueue_icon_assets();
+
+            ob_start();
+            include OCD_PATH . 'templates/shop-details.php';
+            return ob_get_clean();
+        }
+    ]);
+});
