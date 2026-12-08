@@ -5,6 +5,7 @@
  * Version: 1.0
  * Author: Jon Imms
  * Author URI: https://jonimms.com
+ * Requires at least: 6.7
  */
 
 define('OCD_PATH', plugin_dir_path(__FILE__));
