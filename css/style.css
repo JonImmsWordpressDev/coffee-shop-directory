@@ -86,7 +86,8 @@
   }
 }
 
-.coffee-card {
+.coffee-card,
+.coffee-shop-details {
   background: #fff;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -94,31 +95,38 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition: box-shadow 0.2s ease;
 }
-.coffee-card:hover {
+.coffee-card:hover,
+.coffee-shop-details:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
-.coffee-card h2 {
+.coffee-card h2,
+.coffee-shop-details h2 {
   margin-top: 0;
   font-size: 1.25rem;
 }
-.coffee-card h2 a {
+.coffee-card h2 a,
+.coffee-shop-details h2 a {
   text-decoration: none;
   color: #222;
 }
-.coffee-card h2 a:hover {
+.coffee-card h2 a:hover,
+.coffee-shop-details h2 a:hover {
   text-decoration: underline;
 }
-.coffee-card .ph {
+.coffee-card .ph,
+.coffee-shop-details .ph {
   font-size: 1rem;
   vertical-align: middle;
   margin-right: 0.35rem;
   color: #666;
 }
-.coffee-card p {
+.coffee-card p,
+.coffee-shop-details p {
   margin: 0.25rem 0;
   font-size: 0.95rem;
 }
-.coffee-card .badge {
+.coffee-card .badge,
+.coffee-shop-details .badge {
   display: inline-block;
   padding: 0.3rem 0.6rem;
   border-radius: 20px;
@@ -127,34 +135,41 @@
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
 }
-.coffee-card .badge-open {
+.coffee-card .badge-open,
+.coffee-shop-details .badge-open {
   background: #def5e1;
   color: #0f5132;
 }
-.coffee-card .badge-closed {
+.coffee-card .badge-closed,
+.coffee-shop-details .badge-closed {
   background: #f8d7da;
   color: #842029;
 }
-.coffee-card .badge small {
+.coffee-card .badge small,
+.coffee-shop-details .badge small {
   display: block;
   font-weight: normal;
   font-size: 0.75rem;
   margin-top: 0.2rem;
 }
-.coffee-card ul.opening-hours {
+.coffee-card ul.opening-hours,
+.coffee-shop-details ul.opening-hours {
   list-style: none;
   padding: 0;
   margin-top: 0.75rem;
 }
-.coffee-card ul.opening-hours li {
+.coffee-card ul.opening-hours li,
+.coffee-shop-details ul.opening-hours li {
   font-size: 0.85rem;
   margin-bottom: 0.15rem;
 }
-.coffee-card ul.opening-hours li.today {
+.coffee-card ul.opening-hours li.today,
+.coffee-shop-details ul.opening-hours li.today {
   font-weight: bold;
   color: #c78b36;
 }
-.coffee-card ul.opening-hours li .closed {
+.coffee-card ul.opening-hours li .closed,
+.coffee-shop-details ul.opening-hours li .closed {
   color: #999;
   font-style: italic;
 }

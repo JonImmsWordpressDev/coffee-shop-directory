@@ -17,19 +17,10 @@
     </p>
 
     <?php
-    $website = get_post_meta(get_the_ID(), '_ocd_website', true);
-    $website_host = $website ? wp_parse_url($website, PHP_URL_HOST) : '';
-    if ($website_host) {
-        echo '<p><i class="ph ph-globe"></i> <a href="' . esc_url($website) . '" target="_blank" rel="noopener">' . esc_html($website_host) . '</a></p>';
-    }
+    echo ocd_shop_website_html(get_the_ID());
 
-    $lat = get_post_meta(get_the_ID(), '_ocd_latitude', true);
-    $lng = get_post_meta(get_the_ID(), '_ocd_longitude', true);
-
-    if ($lat && $lng) {
-        $title = urlencode(get_the_title());
-        $directions_url = "https://www.google.com/maps/dir/?api=1&destination={$lat},{$lng}&destination_place_id={$title}";
-
+    $directions_url = ocd_shop_directions_url(get_the_ID());
+    if ($directions_url) {
         echo '<p><i class="ph ph-navigation-arrow"></i> <a href="' . esc_url($directions_url) . '" target="_blank" rel="noopener">Get Directions</a></p>';
     }
 
@@ -45,21 +36,6 @@
         ? "<span class='badge badge-open'>Open Now{$distance_display}</span>"
         : "<span class='badge badge-closed'>Closed{$distance_display}</span>";
 
-    echo '<ul class="opening-hours">';
-    $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    $today = strtolower(current_time('l'));
-    foreach ($days as $d) {
-        $slug = strtolower($d);
-        // Same source as the Open Now badge, so "same every day" hours show here too.
-        $range = ocd_hours_range(get_the_ID(), $slug);
-
-        $time_str = $range
-            ? gmdate('g:i A', $range[0] * 60) . ' – ' . gmdate('g:i A', $range[1] * 60)
-            : '<span class="closed">Closed</span>';
-
-        $highlight = $slug === $today ? 'today' : '';
-        echo "<li class='{$highlight}'><i class='ph ph-clock'></i> <strong>{$d}:</strong> {$time_str}</li>";
-    }
-    echo '</ul>';
+    echo ocd_shop_hours_list_html(get_the_ID());
     ?>
 </article>

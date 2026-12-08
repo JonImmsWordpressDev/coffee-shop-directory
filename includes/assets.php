@@ -23,10 +23,19 @@ function ocd_enqueue_map_filter_assets()
     wp_enqueue_script('ocd-ajax-filter', OCD_URL . 'js/filter.js', ['jquery', 'leaflet-js'], filemtime(OCD_PATH . 'js/filter.js'), true);
     wp_localize_script('ocd-ajax-filter', 'ocd_ajax_obj', ['ajax_url' => admin_url('admin-ajax.php'),]);
 
+    ocd_enqueue_icon_assets();
+}
+
+/**
+ * Enqueue the Phosphor icon font used by shop cards and the shop details block.
+ */
+function ocd_enqueue_icon_assets()
+{
     wp_enqueue_style('phosphor-icons', 'https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css');
 }
 
 add_action('enqueue_block_editor_assets', function () {
     wp_enqueue_script('ocd-editor', OCD_URL . 'js/editor.js', ['wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-plugins'], filemtime(OCD_PATH . 'js/editor.js'), true);
     wp_enqueue_script('ocd-map-block',OCD_URL . 'blocks/map-filter/index.js', ['wp-blocks', 'wp-element'], filemtime(OCD_PATH . 'blocks/map-filter/index.js'),true);
+    wp_enqueue_script('ocd-shop-details-block', OCD_URL . 'blocks/shop-details/index.js', ['wp-blocks', 'wp-element'], filemtime(OCD_PATH . 'blocks/shop-details/index.js'), true);
 });

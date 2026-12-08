@@ -1,6 +1,7 @@
 @use './variables';
 
-.coffee-card {
+.coffee-card,
+.coffee-shop-details {
   background: variables.$card-bg;
   border: 1px solid variables.$card-border;
   border-radius: variables.$border-radius;

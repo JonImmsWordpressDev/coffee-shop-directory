@@ -1,0 +1,13 @@
+{
+  "apiVersion": 2,
+  "name": "ocd/shop-details",
+  "title": "Coffee Shop Details",
+  "category": "widgets",
+  "icon": "store",
+  "description": "Shows a coffee shop's address, amenities, website, directions and opening hours.",
+  "editorScript": "ocd-shop-details-block",
+  "usesContext": ["postId", "postType"],
+  "supports": {
+    "html": false
+  }
+}
