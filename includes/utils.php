@@ -24,9 +24,13 @@ function ocd_time_to_minutes($time) {
 
 // Pure check: is a shop with today's and yesterday's ranges open at $minutes after midnight?
 // A range whose close is earlier than its open runs past midnight into the next day.
+// A range whose open equals its close (e.g. 00:00 - 00:00) is open all day.
 function ocd_is_open_at($today, $yesterday, $minutes) {
     if ($today) {
         [$open, $close] = $today;
+        if ($open === $close) {
+            return true;
+        }
         if ($open < $close && $minutes >= $open && $minutes < $close) {
             return true;
         }
@@ -89,9 +93,13 @@ function ocd_shop_hours_list_html($post_id) {
         $slug = strtolower($d);
         $range = ocd_hours_range($post_id, $slug);
 
-        $time_str = $range
-            ? gmdate('g:i A', $range[0] * 60) . ' – ' . gmdate('g:i A', $range[1] * 60)
-            : '<span class="closed">Closed</span>';
+        if (!$range) {
+            $time_str = '<span class="closed">Closed</span>';
+        } elseif ($range[0] === $range[1]) {
+            $time_str = 'Open 24 hours';
+        } else {
+            $time_str = gmdate('g:i A', $range[0] * 60) . ' – ' . gmdate('g:i A', $range[1] * 60);
+        }
 
         $highlight = $slug === $today ? 'today' : '';
         $html .= "<li class='{$highlight}'><i class='ph ph-clock'></i> <strong>{$d}:</strong> {$time_str}</li>";
