@@ -48,8 +48,11 @@ function ocd_handle_ajax_filter() {
     }
 
     // Step 2: Query all shops matching basic filters
+    // admin-ajax.php counts as admin, where WP_Query would also return
+    // draft, pending and scheduled posts. Visitors only see published shops.
     $query_args = [
         'post_type' => 'coffee_shop',
+        'post_status' => 'publish',
         'posts_per_page' => 999,
         'meta_query' => $meta_query,
         'tax_query' => $tax_query,
@@ -96,6 +99,7 @@ function ocd_handle_ajax_filter() {
     // Step 4: Run paginated query using filtered IDs
     $paged_query = new WP_Query([
         'post_type' => 'coffee_shop',
+        'post_status' => 'publish',
         'posts_per_page' => 6,
         'paged' => $paged,
         'post__in' => $filtered_ids,
