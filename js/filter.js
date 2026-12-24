@@ -93,6 +93,13 @@ jQuery(document).ready(function ($) {
         }, 300);
     });
 
+    // Enter in the ZIP field would submit the form as a page reload and clear every filter.
+    $('#ocd-filters').on('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(zipTimer);
+        fetchShops();
+    });
+
     $('#ocd-results').on('click', '.load-more', function () {
         const nextPage = $(this).data('next-page');
         $(this).prop('disabled', true);
