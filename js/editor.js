@@ -1,6 +1,6 @@
 const { registerPlugin } = wp.plugins;
 const { PluginDocumentSettingPanel } = wp.editPost;
-const { TextControl, ToggleControl, SelectControl, Spinner } = wp.components;
+const { TextControl, ToggleControl, SelectControl, Spinner, Notice } = wp.components;
 const { useSelect, useDispatch } = wp.data;
 const { createElement, useState, useEffect } = wp.element;
 
@@ -33,6 +33,7 @@ const CoffeeShopMetaPanel = () => {
 
     const [address, setAddress] = useState(meta._ocd_address || '');
     const [isGeocoding, setIsGeocoding] = useState(false);
+    const [geocodeFailed, setGeocodeFailed] = useState(false);
 
     useEffect(() => {
         setAddress(meta._ocd_address || '');
@@ -58,14 +59,21 @@ const CoffeeShopMetaPanel = () => {
                                     _ocd_longitude: result.lon,
                                 }
                             });
+                            setGeocodeFailed(false);
                         } else {
                             editPost({ meta: { _ocd_address: value } });
+                            setGeocodeFailed(true);
                         }
                         setIsGeocoding(false);
                     })
-                    .catch(() => setIsGeocoding(false));
+                    .catch(() => {
+                        editPost({ meta: { _ocd_address: value } });
+                        setGeocodeFailed(true);
+                        setIsGeocoding(false);
+                    });
             } else {
                 editPost({ meta: { _ocd_address: value } });
+                setGeocodeFailed(false);
             }
         }, 800);
     };
@@ -78,6 +86,14 @@ const CoffeeShopMetaPanel = () => {
             help: isGeocoding ? 'Looking up coordinates…' : '',
         }),
         isGeocoding && createElement(Spinner, {}),
+        !isGeocoding && geocodeFailed && createElement(Notice, {
+            status: 'warning',
+            isDismissible: false,
+        }, "Couldn't find coordinates for this address. Check Latitude and Longitude."),
+        !isGeocoding && !geocodeFailed && (meta._ocd_address || '').trim() !== '' && (!meta._ocd_latitude || !meta._ocd_longitude) && createElement(Notice, {
+            status: 'warning',
+            isDismissible: false,
+        }, "This shop has no coordinates, so it won't appear on the map or in radius results. Set Latitude and Longitude."),
 
         createElement(ToggleControl, {
             label: 'WiFi Available',
@@ -92,12 +108,18 @@ const CoffeeShopMetaPanel = () => {
         createElement(TextControl, {
             label: 'Latitude',
             value: meta._ocd_latitude || '',
-            onChange: (value) => editPost({ meta: { _ocd_latitude: value } }),
+            onChange: (value) => {
+                editPost({ meta: { _ocd_latitude: value } });
+                setGeocodeFailed(false);
+            },
         }),
         createElement(TextControl, {
             label: 'Longitude',
             value: meta._ocd_longitude || '',
-            onChange: (value) => editPost({ meta: { _ocd_longitude: value } }),
+            onChange: (value) => {
+                editPost({ meta: { _ocd_longitude: value } });
+                setGeocodeFailed(false);
+            },
         }),
         createElement(SelectControl, {
             label: 'Neighborhood',
