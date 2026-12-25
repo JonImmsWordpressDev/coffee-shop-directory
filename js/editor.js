@@ -4,6 +4,13 @@ const { TextControl, ToggleControl, SelectControl, Spinner } = wp.components;
 const { useSelect, useDispatch } = wp.data;
 const { createElement, useState, useEffect } = wp.element;
 
+const pad2 = (n) => String(n).padStart(2, '0');
+
+const parseSameHours = (value) => {
+    const m = typeof value === 'string' && value.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+    return m ? { open: `${pad2(m[1])}:${m[2]}`, close: `${pad2(m[3])}:${m[4]}` } : null;
+};
+
 const CoffeeShopMetaPanel = () => {
     const meta = useSelect((select) =>
         select('core/editor').getEditedPostAttribute('meta') || {}
@@ -118,8 +125,56 @@ const CoffeeShopMetaPanel = () => {
         }),
     ];
 
+    // _ocd_hours_same is "HH:MM - HH:MM", the format ocd_hours_range() reads for every day.
+    const savedSame = parseSameHours(meta._ocd_hours_same);
+    const [sameToggle, setSameToggle] = useState(null);
+    const [sameDraft, setSameDraft] = useState({ open: '', close: '' });
+    const sameOn = sameToggle === null ? !!meta._ocd_hours_same : sameToggle;
+    const sameOpen = savedSame ? savedSame.open : sameDraft.open;
+    const sameClose = savedSame ? savedSame.close : sameDraft.close;
+
+    const setSameTime = (key, value) => {
+        const next = { open: sameOpen, close: sameClose, [key]: value };
+        setSameDraft(next);
+        editPost({ meta: { _ocd_hours_same: next.open && next.close ? `${next.open} - ${next.close}` : '' } });
+    };
+
+    fields.push(
+        createElement(ToggleControl, {
+            label: 'Same hours every day',
+            checked: sameOn,
+            onChange: (val) => {
+                setSameToggle(val);
+                if (val) {
+                    setSameDraft({ open: sameOpen, close: sameClose });
+                } else {
+                    editPost({ meta: { _ocd_hours_same: '' } });
+                }
+            },
+        })
+    );
+
+    if (sameOn) {
+        fields.push(
+            createElement('div', { className: 'time-row' },
+                createElement(TextControl, {
+                    label: 'Every Day Open',
+                    type: 'time',
+                    value: sameOpen,
+                    onChange: (value) => setSameTime('open', value),
+                }),
+                createElement(TextControl, {
+                    label: 'Every Day Close',
+                    type: 'time',
+                    value: sameClose,
+                    onChange: (value) => setSameTime('close', value),
+                })
+            )
+        );
+    }
+
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    days.forEach((day) => {
+    (sameOn ? [] : days).forEach((day) => {
         const openKey = `_ocd_hours_${day.toLowerCase()}_open`;
         const closeKey = `_ocd_hours_${day.toLowerCase()}_close`;
 
