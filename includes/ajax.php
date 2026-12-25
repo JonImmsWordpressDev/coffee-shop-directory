@@ -30,8 +30,9 @@ function ocd_handle_ajax_filter() {
     $user_lat = $user_lng = null;
     $filtered_ids = [];
 
-    // Step 1: Get ZIP coordinates if radius is specified
-    if ($zipcode && $radius > 0) {
+    // Step 1: Get ZIP coordinates. With a radius they limit the results;
+    // without one they still order the shops nearest first.
+    if ($zipcode) {
         $geo = ocd_get_lat_lng_for_zip($zipcode);
 
         if ($geo) {
@@ -60,23 +61,27 @@ function ocd_handle_ajax_filter() {
 
     $query = new WP_Query($query_args);
 
-    // Step 3: Filter by radius if ZIP was valid
+    // Step 3: Sort by distance from the ZIP, and filter by radius if one was chosen
     if ($user_lat !== null && $user_lng !== null) {
         $distances = [];
+        $no_coordinates = [];
         foreach ($query->posts as $post) {
             $lat = get_post_meta($post->ID, '_ocd_latitude', true);
             $lng = get_post_meta($post->ID, '_ocd_longitude', true);
 
             if ($lat && $lng) {
                 $distance = ocd_haversine_distance($user_lat, $user_lng, $lat, $lng, 'miles');
-                if ($distance <= $radius) {
+                if ($radius <= 0 || $distance <= $radius) {
                     $distances[$post->ID] = $distance;
                 }
+            } elseif ($radius <= 0) {
+                // No distance to sort by, so these go after the located shops.
+                $no_coordinates[] = $post->ID;
             }
         }
         // Nearest first: the paged query below keeps this order via orderby post__in.
         asort($distances);
-        $filtered_ids = array_keys($distances);
+        $filtered_ids = array_merge(array_keys($distances), $no_coordinates);
     } else {
         // No ZIP filter — include all
         $filtered_ids = wp_list_pluck($query->posts, 'ID');
