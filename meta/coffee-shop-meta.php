@@ -9,13 +9,6 @@ add_action('init', function () {
         '_ocd_longitude',
         '_ocd_website',
         '_ocd_hours_same',
-        '_ocd_hours_monday',
-        '_ocd_hours_tuesday',
-        '_ocd_hours_wednesday',
-        '_ocd_hours_thursday',
-        '_ocd_hours_friday',
-        '_ocd_hours_saturday',
-        '_ocd_hours_sunday',
     ];
 
     foreach ($fields as $field) {
