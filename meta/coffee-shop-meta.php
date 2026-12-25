@@ -72,3 +72,25 @@ add_action('rest_api_init', function () {
         ],
     ]);
 });
+
+// Keep the neighborhood term in step with the editor's Neighborhood picker, which saves _ocd_neighborhood.
+// Cards, the detail page and the filter all read the term.
+function ocd_sync_neighborhood_term($meta_id, $post_id, $meta_key, $meta_value) {
+    if ($meta_key !== '_ocd_neighborhood' || get_post_type($post_id) !== 'coffee_shop') {
+        return;
+    }
+
+    $slug = is_string($meta_value) ? trim($meta_value) : '';
+    if ($slug === '') {
+        wp_set_object_terms($post_id, [], 'neighborhood');
+        return;
+    }
+
+    // The import scripts write the meta before they create the term, then assign it themselves.
+    $term = get_term_by('slug', $slug, 'neighborhood');
+    if ($term) {
+        wp_set_object_terms($post_id, [(int) $term->term_id], 'neighborhood');
+    }
+}
+add_action('added_post_meta', 'ocd_sync_neighborhood_term', 10, 4);
+add_action('updated_post_meta', 'ocd_sync_neighborhood_term', 10, 4);

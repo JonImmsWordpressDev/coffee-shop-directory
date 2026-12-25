@@ -18,6 +18,11 @@ const CoffeeShopMetaPanel = () => {
         }) || []
     );
 
+    const assignedNeighborhoods = useSelect((select) =>
+        select('core/editor').getEditedPostAttribute('neighborhood') || []
+    );
+    const assignedNeighborhood = neighborhoods.find((term) => assignedNeighborhoods.includes(term.id));
+
     const neighborhoodOptions = [
         { label: 'Select a neighborhood', value: '' },
         ...neighborhoods.map((term) => ({
@@ -96,9 +101,15 @@ const CoffeeShopMetaPanel = () => {
         }),
         createElement(SelectControl, {
             label: 'Neighborhood',
-            value: meta._ocd_neighborhood || '',
+            value: meta._ocd_neighborhood || (assignedNeighborhood ? assignedNeighborhood.slug : ''),
             options: neighborhoodOptions,
-            onChange: (value) => editPost({ meta: { _ocd_neighborhood: value } }),
+            onChange: (value) => {
+                const term = neighborhoods.find((t) => t.slug === value);
+                editPost({
+                    meta: { _ocd_neighborhood: value },
+                    neighborhood: term ? [term.id] : [],
+                });
+            },
         }),
         createElement(TextControl, {
             label: 'Website',
