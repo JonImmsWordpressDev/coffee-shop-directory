@@ -5,6 +5,13 @@
  * Usage: wp eval-file wp-content/plugins/coffee-shop-directory/wp-cli-import.php
  */
 
+// WP-CLI only. Requested over HTTP, WordPress is not loaded and the
+// WP_CLI calls below would be fatal errors.
+if (!defined('WP_CLI') || !WP_CLI) {
+    http_response_code(403);
+    exit;
+}
+
 // Load the import data
 $import_file = __DIR__ . '/coffee-shops-import.json';
 
