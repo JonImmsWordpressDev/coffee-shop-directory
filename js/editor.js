@@ -2,7 +2,7 @@ const { registerPlugin } = wp.plugins;
 const { PluginDocumentSettingPanel } = wp.editPost;
 const { TextControl, ToggleControl, SelectControl, Spinner, Notice } = wp.components;
 const { useSelect, useDispatch } = wp.data;
-const { createElement, useState, useEffect } = wp.element;
+const { createElement, useState, useEffect, useRef } = wp.element;
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -41,6 +41,9 @@ const CoffeeShopMetaPanel = () => {
     const [address, setAddress] = useState(meta._ocd_address || '');
     const [isGeocoding, setIsGeocoding] = useState(false);
     const [geocodeFailed, setGeocodeFailed] = useState(false);
+    const geocodeTimer = useRef(null);
+    // Each keystroke starts a new lookup id; answers from older lookups are ignored.
+    const latestLookup = useRef(0);
 
     useEffect(() => {
         setAddress(meta._ocd_address || '');
@@ -49,14 +52,19 @@ const CoffeeShopMetaPanel = () => {
     const handleAddressChange = (value) => {
         setAddress(value);
 
-        clearTimeout(window._geocodeTimer);
-        window._geocodeTimer = setTimeout(() => {
+        clearTimeout(geocodeTimer.current);
+        const lookup = ++latestLookup.current;
+        const isLatest = () => lookup === latestLookup.current;
+        geocodeTimer.current = setTimeout(() => {
             if (value.trim().length > 5) {
                 setIsGeocoding(true);
 
                 fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}`)
                     .then(res => res.json())
                     .then(data => {
+                        if (!isLatest()) {
+                            return;
+                        }
                         if (data && data.length > 0) {
                             const result = data[0];
                             editPost({
@@ -74,6 +82,9 @@ const CoffeeShopMetaPanel = () => {
                         setIsGeocoding(false);
                     })
                     .catch(() => {
+                        if (!isLatest()) {
+                            return;
+                        }
                         editPost({ meta: { _ocd_address: value } });
                         setGeocodeFailed(true);
                         setIsGeocoding(false);
@@ -81,6 +92,7 @@ const CoffeeShopMetaPanel = () => {
             } else {
                 editPost({ meta: { _ocd_address: value } });
                 setGeocodeFailed(false);
+                setIsGeocoding(false);
             }
         }, 800);
     };
