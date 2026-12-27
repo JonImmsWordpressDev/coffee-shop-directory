@@ -8,8 +8,15 @@
  * 3. Infers neighborhoods from addresses
  * 4. Generates WP-CLI JSON format for import
  *
- * Usage: php generate-import.php
+ * Usage (command line only): php generate-import.php
  */
+
+// Command line only. Over HTTP any visitor could make the server geocode
+// every shop through Nominatim and rewrite coffee-shops-import.json.
+if (php_sapi_name() !== 'cli') {
+    http_response_code(403);
+    exit;
+}
 
 // Load the coffee shop data
 $json_data = file_get_contents(__DIR__ . '/omaha-coffee-data.json');
