@@ -23,7 +23,10 @@ foreach (['post-types', 'meta', 'taxonomies'] as $dir) {
     }
 }
 
-// Flush rewrite rules on activation
+// Flush rewrite rules on activation. init has already run on the activation
+// request, so register the post type and taxonomy first or their URLs 404.
 register_activation_hook(__FILE__, function () {
+    ocd_register_post_type();
+    ocd_register_neighborhood_taxonomy();
     flush_rewrite_rules();
 });

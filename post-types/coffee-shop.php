@@ -1,5 +1,5 @@
 <?php
-add_action('init', function () {
+function ocd_register_post_type() {
     register_post_type('coffee_shop', [
         'labels' => [
             'name' => 'Coffee Shops',
@@ -12,4 +12,5 @@ add_action('init', function () {
         'supports'      => ['title', 'editor', 'excerpt', 'thumbnail', 'custom-fields'],
         'show_in_menu'  => true,
     ]);
-});
+}
+add_action('init', 'ocd_register_post_type');
