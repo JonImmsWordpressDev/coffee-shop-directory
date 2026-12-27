@@ -12,6 +12,11 @@ const parseSameHours = (value) => {
 };
 
 const CoffeeShopMetaPanel = () => {
+    // The script loads in every block editor, but the meta and taxonomy exist only on coffee shops.
+    const isCoffeeShop = useSelect((select) =>
+        select('core/editor').getCurrentPostType() === 'coffee_shop'
+    );
+
     const meta = useSelect((select) =>
         select('core/editor').getEditedPostAttribute('meta') || {}
     );
@@ -19,10 +24,11 @@ const CoffeeShopMetaPanel = () => {
     const { editPost } = useDispatch('core/editor');
 
     const neighborhoods = useSelect((select) =>
-        select('core').getEntityRecords('taxonomy', 'neighborhood', {
+        (isCoffeeShop && select('core').getEntityRecords('taxonomy', 'neighborhood', {
             per_page: -1,
             hide_empty: false,
-        }) || []
+        })) || [],
+        [isCoffeeShop]
     );
 
     const assignedNeighborhoods = useSelect((select) =>
@@ -217,6 +223,10 @@ const CoffeeShopMetaPanel = () => {
             )
         );
     });
+
+    if (!isCoffeeShop) {
+        return null;
+    }
 
     return createElement(
         PluginDocumentSettingPanel,
