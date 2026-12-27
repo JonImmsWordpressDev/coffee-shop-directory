@@ -1,6 +1,6 @@
 <?php
 
-add_action('init', function () {
+function ocd_register_neighborhood_taxonomy() {
     register_taxonomy('neighborhood', ['coffee_shop'], [
         'labels' => [
             'name' => 'Neighborhoods',
@@ -14,4 +14,5 @@ add_action('init', function () {
         'hierarchical' => true,
         'rewrite' => ['slug' => 'neighborhood'],
     ]);
-});
+}
+add_action('init', 'ocd_register_neighborhood_taxonomy');
